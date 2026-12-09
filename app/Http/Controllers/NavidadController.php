@@ -43,8 +43,9 @@ class NavidadController extends Controller
             ->select('id','name')
             ->where('id', '!=', $userId) // Excluir al usuario actual
             ->get();
-            $preguntas=self::obtenerpreguntas();
-            return view('welcome',compact('users','estado','preguntas'));
+            $preguntas=[];
+            $notificaciones=[];
+            return view('welcome',compact('users','estado','preguntas','notificaciones'));
         }
       
     }
