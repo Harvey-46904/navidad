@@ -16,7 +16,7 @@
     <style>
         /* Fondo navideño */
         body {
-            background-image: url('https://img.freepik.com/fotos-premium/imagens-de-estrelas-de-natal-felizes-colecoes-de-papeis-de-parede-bonitos-ai-gerados_643360-361958.jpg');
+            background-image: url('{{ setting('site.urlfondo') }}');
             /* Cambia por tu URL */
             background-size: cover;
             background-repeat: no-repeat;
