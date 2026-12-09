@@ -34,7 +34,8 @@ class NavidadController extends Controller
             $estado=2;
             $familia=self::obtenerRegalosDisponibles();
             $darregalos=self::obtenerlistaregalos();
-            return view('welcome',compact('estado','regalos','familia','darregalos'));
+            $preguntas=self::obtenerpreguntas();
+            return view('welcome',compact('estado','regalos','familia','darregalos','preguntas'));
         } else {
             $users = DB::table('users')
             ->select('id','name')
@@ -53,6 +54,13 @@ class NavidadController extends Controller
         ->where("id_user",$userId)
         ->get();
         return $reservas;
+    }
+    public function obtenerpreguntas(){
+        $preguntas=DB::table("preguntas")
+        ->select()
+        ->where("activo",1)
+        ->get();
+        return $preguntas;
     }
     public function obtenerRegalosDisponibles()
     {
@@ -197,5 +205,31 @@ class NavidadController extends Controller
 
     $pdf = Pdf::loadView('pdf.regalos', compact('darregalos'));
     return $pdf->download('carta-regalos.pdf');
+}
+public function RegistroPreguntas(Request $request)
+{
+    $request->validate([
+        'id_reserva' => 'required|exists:reservas,id',
+        'preguntas_usuario' => 'required|array|min:1',
+        'preguntas_usuario.*' => 'required|exists:preguntas,id',
+    ]);
+
+    foreach ($request->preguntas_usuario as $pregunta) {
+        DB::table('pregunta_reserva')->updateOrInsert(
+            [
+                'id_reserva' => $request->id_reserva,
+                'id_pregunta' => $pregunta,
+            ],
+            [
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]
+        );
+    }
+return back();
+    return response()->json([
+        'success' => true,
+        'message' => 'Preguntas registradas correctamente'
+    ]);
 }
 }

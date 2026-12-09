@@ -123,8 +123,7 @@
                             <td>{{ $regalo->nombre}}</td>
                             <td><button type="button" class="btn btn-info btn-sm btn-info-regalo"
                                     data-nombre="{{ $regalo->nombre }}" data-descripcion="{{ $regalo->descripcion }}"
-                                    data-donde="{{ $regalo->donde }}"
-                                    data-img-lugar="{{ $regalo->lugar }}"
+                                    data-donde="{{ $regalo->donde }}" data-img-lugar="{{ $regalo->lugar }}"
                                     data-img-regalo="{{ $regalo->regalo }}">
 
                                     Expandir
@@ -176,8 +175,7 @@
                             <!-- Botón info (NO activa el checkbox) -->
                             <button type="button" class="btn btn-info btn-sm btn-info-regalo"
                                 data-nombre="{{ $regalo->nombre }}" data-descripcion="{{ $regalo->descripcion }}"
-                                data-donde="{{ $regalo->donde }}"
-                                data-img-lugar="{{ $regalo->lugar }}"
+                                data-donde="{{ $regalo->donde }}" data-img-lugar="{{ $regalo->lugar }}"
                                 data-img-regalo="{{ $regalo->regalo }}">
 
                                 Expandir
@@ -211,6 +209,7 @@
                             <th scope="col">Regalo</th>
                             <th scope="col">Detalle</th>
                             <th scope="col">Cancelar Regalo</th>
+                            <th scope="col">Pregunta</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -220,10 +219,8 @@
                             <td>{{$item->nombre}}</td>
                             <td><button type="button" class="btn btn-info btn-sm btn-info-regalo"
                                     data-nombre="{{ $item->nombre }}" data-descripcion="{{ $item->descripcion }}"
-                                    data-donde="{{ $item->donde }}"
-                                    data-img-lugar="{{ $item->lugar }}"
-                                    data-img-regalo="{{ $item->regalo }}"
-                                   >
+                                    data-donde="{{ $item->donde }}" data-img-lugar="{{ $item->lugar }}"
+                                    data-img-regalo="{{ $item->regalo }}">
 
                                     Expandir
                                 </button></td>
@@ -232,6 +229,13 @@
                                     title="Eliminar">
                                     Cancelar
                                 </a></td>
+                            <td><button type="button" class="btn btn-info btn-sm btn-info-regalo"
+                                    data-nombre="{{ $item->nombre }}" data-descripcion="{{ $item->descripcion }}"
+                                    data-donde="{{ $item->donde }}" data-img-lugar="{{ $item->lugar }}"
+                                    data-img-regalo="{{ $item->regalo }}" data-pregunta="1" data-id="{{ $item->id }}">
+
+                                    preguntas
+                                </button></td>
                         </tr>
                         @endforeach
 
@@ -270,6 +274,23 @@
 
                         <div class="col-md-6 text-center" id="contenedorRegalo">
                             <p><b>Regalo</b></p>
+                        </div>
+                    </div>
+                    <div class="row" style="display: none; " id="contenedorPregunta">
+                        <div class="col-md-12">
+                            <b class="contenido text-muted" id="modalPregunta">QUE DESEAS COMUNICAR </b>
+                            <form action="{{route('amigo.pregunta')}}" method="POST" id="formPreguntas">
+                    @csrf
+                            @foreach ($preguntas as $pregunta)
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" name="preguntas_usuario[]"
+                                    value="{{ $pregunta->id }}">
+                                <label class="form-check-label" for="regalo_{{ $pregunta->id }}">
+                                     {{ $pregunta->pregunta }}
+                                </label>
+                            </div>
+                            @endforeach
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -350,7 +371,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-$(document).on('click', '.btn-info-regalo', function (e) {
+        $(document).on('click', '.btn-info-regalo', function (e) {
     e.stopPropagation();
 
     $('#modalTitulo').text($(this).data('nombre'));
@@ -359,10 +380,10 @@ $(document).on('click', '.btn-info-regalo', function (e) {
 
     let lugar  = $(this).data('img-lugar');
     let regalo = $(this).data('img-regalo');
-
+    let pregunta = $(this).data('pregunta');
     $('#contenedorLugar .contenido').remove();
     $('#contenedorRegalo .contenido').remove();
-
+ $('#contenedorPregunta').hide();
     // ---- LUGAR ----
     if (!lugar) {
         mostrarTexto('#contenedorLugar');
@@ -378,10 +399,25 @@ $(document).on('click', '.btn-info-regalo', function (e) {
     } else {
         mostrarImagen('#contenedorRegalo', regalo);
     }
+    if( pregunta == 1){
+        $('#contenedorPregunta').show();
+        if ($('#btnEnviarPreguntas').length == 0) {
+        $('#formPreguntas').append(`
+         <input type="hidden" name="id_reserva" value="${$(this).data('id')}">
+            <button type="submit" class="btn btn-primary mt-3" id="btnEnviarPreguntas" >
+                Enviar mensaje 
+            </button>
+        `);
+    }
+    }
 
     $('#modalRegalo').modal('show');
 });
 
+
+function enviarpreguntas(id_reserva){
+    alert("Se enviara el mensaje a la persona que le reservaste el regalo s"+id_reserva);
+}
 function mostrarTexto(contenedor) {
     $(contenedor).append('<p class="contenido text-muted">No información</p>');
 }
@@ -404,7 +440,7 @@ function mostrarVideo(contenedor, archivo) {
 function esVideo(archivo) {
     return /\.(mp4|webm|ogg)$/i.test(archivo);
 }
-</script>
+    </script>
     <script>
         $(document).ready(function () {
         // Ocultar todos los divs al inicio

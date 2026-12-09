@@ -25,3 +25,4 @@ Route::get('/regalos-pdf', 'NavidadController@pdf')
 Route::group(['prefix' => 'admin'], function () {
     Voyager::routes();
 });
+route::post('/preguntas', "NavidadController@RegistroPreguntas")->name("amigo.pregunta");
