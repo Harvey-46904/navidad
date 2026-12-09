@@ -51,14 +51,32 @@
             /* Escala el checkbox */
             /* Ajusta el espaciado si es necesario */
         }
+
+        #modalNotificaciones .modal-body a {
+    text-decoration: none;
+    transition: background-color 0.2s;
+}
+
+#modalNotificaciones .modal-body a:hover {
+    background-color: #f5f5f5;
+}
     </style>
 </head>
 
 <body>
     <canvas id="nieve"></canvas>
-    <nav class="navbar navbar-light bg-success text-light">
-        <a class="navbar-brand navbar-light">Regalos Navideños</a>
-    </nav>
+   <nav class="navbar navbar-expand navbar-light bg-success text-light px-3">
+    <a class="navbar-brand text-white">
+        Regalos Navideños
+    </a>
+
+    <button type="button" class="btn btn-success text-white"
+    data-toggle="modal" data-target="#modalNotificaciones">
+    <i class="fas fa-bell"></i>
+    Notificaciones
+    <span class="badge badge-danger">0</span>
+</button>
+</nav>
     <div class="container content">
         <div class="row justify-content-center py-2">
             <div class="col-md-6">
@@ -207,9 +225,9 @@
                         <tr>
                             <th scope="col">Para</th>
                             <th scope="col">Regalo</th>
-                            <th scope="col">Detalle</th>
+                           
                             <th scope="col">Cancelar Regalo</th>
-                            <th scope="col">Pregunta</th>
+                            <th scope="col">Observaciones</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -217,13 +235,13 @@
                         <tr>
                             <th scope="row">{{$item->name}}</th>
                             <td>{{$item->nombre}}</td>
-                            <td><button type="button" class="btn btn-info btn-sm btn-info-regalo"
+                          <!--d><button type="button" class="btn btn-info btn-sm btn-info-regalo"
                                     data-nombre="{{ $item->nombre }}" data-descripcion="{{ $item->descripcion }}"
                                     data-donde="{{ $item->donde }}" data-img-lugar="{{ $item->lugar }}"
                                     data-img-regalo="{{ $item->regalo }}">
 
                                     Expandir
-                                </button></td>
+                                </button></td>-->
 
                             <td> <a href="{{ route('cancelar.regalo', ['id' => $item->id]) }}" class="btn btn-warning"
                                     title="Eliminar">
@@ -234,7 +252,7 @@
                                     data-donde="{{ $item->donde }}" data-img-lugar="{{ $item->lugar }}"
                                     data-img-regalo="{{ $item->regalo }}" data-pregunta="1" data-id="{{ $item->id }}">
 
-                                    preguntas
+                                    Observaciones
                                 </button></td>
                         </tr>
                         @endforeach
@@ -356,6 +374,76 @@
             </div>
         </div>
     </div>
+
+
+
+
+
+    <div class="modal fade" id="modalNotificaciones" tabindex="-1"
+    role="dialog" aria-labelledby="tituloNotificaciones" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered" role="document">
+
+        <div class="modal-content">
+
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="tituloNotificaciones">
+                    <i class="fas fa-bell mr-2"></i>
+                    Notificaciones
+                </h5>
+
+                <button type="button" class="close text-white"
+                    data-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body p-0">
+                @foreach ($notificaciones as $notificacion)
+                <a href="#" class="d-block text-dark p-3 border-bottom">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-light text-success rounded-circle p-3 mr-3">
+                            <i class="fas fa-gift"></i>
+                        </div>
+
+                        <div>
+                            <strong>Nueva pregunta sobre un regalo</strong>
+                            <small class="d-block text-muted">
+                                Hace 5 minutos
+                            </small>
+                        </div>
+                    </div>
+                </a>
+
+                @endforeach
+
+                <a href="#" class="d-block text-dark p-3">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-light text-primary rounded-circle p-3 mr-3">
+                            <i class="fas fa-comment-dots"></i>
+                        </div>
+
+                        <div>
+                            <strong>Nueva consulta de un usuario</strong>
+                            <small class="d-block text-muted">
+                                Hace 1 hora
+                            </small>
+                        </div>
+                    </div>
+                </a>
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary"
+                    data-dismiss="modal">
+                    Cerrar
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
     <!-- Option 1: jQuery and Bootstrap Bundle (includes Popper) -->
     <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"
         integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous">

@@ -35,7 +35,9 @@ class NavidadController extends Controller
             $familia=self::obtenerRegalosDisponibles();
             $darregalos=self::obtenerlistaregalos();
             $preguntas=self::obtenerpreguntas();
-            return view('welcome',compact('estado','regalos','familia','darregalos','preguntas'));
+            $notificaciones=self::GenerarNotificaciones();
+           //eturn response(["data"=>$notificaciones]);
+            return view('welcome',compact('estado','regalos','familia','darregalos','preguntas','notificaciones'));
         } else {
             $users = DB::table('users')
             ->select('id','name')
@@ -231,5 +233,37 @@ return back();
         'success' => true,
         'message' => 'Preguntas registradas correctamente'
     ]);
+}
+
+public function GenerarNotificaciones()
+{
+    $preguntas = DB::table('pregunta_reserva as pr')
+    ->join('reservas as r', 'pr.id_reserva', '=', 'r.id')
+    ->join('regalos as g', 'r.id_regalo', '=', 'g.id')
+    ->join('preguntas as p', 'pr.id_pregunta', '=', 'p.id')
+        ->where('r.id_user', Auth::id())
+        ->select(
+            'r.id as id_reserva',
+            'p.pregunta',
+            'pr.created_at',
+            'g.nombre as regalo_nombre'
+        )
+        ->orderByDesc('pr.created_at')
+        ->get();
+       
+
+    // Agrupar todas las preguntas por reserva
+    $notificaciones = $preguntas->groupBy('id_reserva')
+        ->map(function ($items, $idReserva) {
+
+            return [
+                'id_reserva' => $idReserva,
+                'total_preguntas' => $items->count(),
+                'preguntas' => $items,
+                'fecha' => $items->first()->created_at
+            ];
+        });
+
+    return $notificaciones;
 }
 }
